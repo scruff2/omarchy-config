@@ -48,3 +48,9 @@
 --     column_width = 0.97,
 --   },
 -- })
+
+-- Hide the focus border while a window is maximized.
+hl.window_rule({
+  match = { fullscreen_state_internal = 1 },
+  border_size = 0,
+})
