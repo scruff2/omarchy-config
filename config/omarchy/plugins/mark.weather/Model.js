@@ -130,6 +130,37 @@ function dayName(dateString, formatter) {
   return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()]
 }
 
+function openMeteoTodayHours(report, useImperial) {
+  var hourly = report && report.hourly
+  var now = report && report.current && report.current.time
+  var timestamp = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/
+  if (!hourly || !Array.isArray(hourly.time) || typeof now !== "string" || !timestamp.test(now))
+    return []
+
+  var startHour = now.slice(0, 13)
+  var today = now.slice(0, 10)
+  var result = []
+  // Open-Meteo returns local timestamps when timezone=auto is requested.
+  for (var i = 0; i < Math.min(hourly.time.length, 96) && result.length < 24; i++) {
+    var time = hourly.time[i]
+    if (typeof time !== "string" || !timestamp.test(time) || time.slice(0, 10) !== today || time.slice(0, 13) < startHour)
+      continue
+
+    var temperature = hourly.temperature_2m && hourly.temperature_2m[i]
+    var chance = hourly.precipitation_probability && hourly.precipitation_probability[i]
+    var code = hourly.weather_code && hourly.weather_code[i]
+    var daylight = hourly.is_day && hourly.is_day[i]
+    result.push({
+      hour: Number(time.slice(11, 13)),
+      temperature: typeof temperature === "number" && isFinite(temperature)
+        ? formatTemp(roundedTemp(useImperial ? celsiusToFahrenheit(temperature) : temperature), useImperial) : "—",
+      precipitation: typeof chance === "number" && chance >= 0 && chance <= 100 ? chance + "%" : "—",
+      icon: Number.isInteger(code) ? iconForOpenMeteoCode(code, daylight === 0) : "—"
+    })
+  }
+  return result
+}
+
 function openMeteoForecastDays(dailyForecastReport, todayString) {
   var daily = dailyForecastReport && dailyForecastReport.daily ? dailyForecastReport.daily : null
   if (!daily || !daily.time) return []
@@ -281,6 +312,7 @@ if (typeof module !== "undefined") {
     shouldUseImperial: shouldUseImperial,
     dayName: dayName,
     openMeteoForecastDays: openMeteoForecastDays,
+    openMeteoTodayHours: openMeteoTodayHours,
     openMeteoCurrentCondition: openMeteoCurrentCondition,
     currentIcon: currentIcon,
     provisionalCurrentIcon: provisionalCurrentIcon,

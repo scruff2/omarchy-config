@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import qs.Commons
@@ -11,6 +12,55 @@ Panel {
   moduleName: "omarchy.weather"
   ipcTarget: "omarchy.weather"
   manageIpc: false
+  readonly property color panelBackground: "#65a9e1"
+  readonly property color panelForeground: "#20364c"
+
+  component WeatherIcon: Text {
+    id: icon
+
+    property string weatherGlyph: ""
+    readonly property bool partlySunny: weatherGlyph === ""
+    readonly property bool sunny: weatherGlyph === ""
+    readonly property bool cloudy: weatherGlyph === ""
+    readonly property color sunColor: "#ffda39"
+    readonly property color sunOutline: "#725508"
+    readonly property color cloudOutline: "#4f7294"
+
+    textFormat: Text.PlainText
+    text: cloudy ? "\u{F015F}" : weatherGlyph
+    font.family: root.bar?.fontFamily ?? Style.font.family
+    color: partlySunny ? "transparent" : (sunny ? sunColor : (cloudy ? "white" : root.panelForeground))
+    style: sunny || cloudy ? Text.Outline : Text.Normal
+    styleColor: sunny ? sunOutline : cloudOutline
+
+    Rectangle {
+      visible: icon.partlySunny
+      width: Math.round(icon.font.pixelSize * 0.42)
+      height: width
+      radius: width / 2
+      anchors.centerIn: parent
+      anchors.horizontalCenterOffset: icon.font.pixelSize * 0.13
+      anchors.verticalCenterOffset: -icon.font.pixelSize * 0.15
+      color: icon.sunColor
+      border.color: icon.sunOutline
+      border.width: 1
+      antialiasing: true
+    }
+
+    Text {
+      visible: icon.partlySunny
+      text: "\u{F015F}"
+      textFormat: Text.PlainText
+      font.family: icon.font.family
+      font.pixelSize: Math.round(icon.font.pixelSize * 0.74)
+      anchors.centerIn: parent
+      anchors.horizontalCenterOffset: -icon.font.pixelSize * 0.1
+      anchors.verticalCenterOffset: icon.font.pixelSize * 0.11
+      color: "white"
+      style: Text.Outline
+      styleColor: icon.cloudOutline
+    }
+  }
 
   property var anchorItem: null
   property bool openedFromHotkey: false
@@ -136,6 +186,12 @@ Panel {
   readonly property var current: (hasConfiguredCoordinates && openMeteoCurrent) ? openMeteoCurrent : ((report && report.current_condition && report.current_condition[0]) ? report.current_condition[0] : openMeteoCurrent)
   readonly property var areaInfo: report && report.nearest_area && report.nearest_area[0] ? report.nearest_area[0] : null
   readonly property var forecastDays: buildForecastDays()
+  readonly property var todayHours: Model.openMeteoTodayHours(dailyForecastReport, useImperial)
+
+  Translations {
+    id: hourlyStrings
+    directory: Qt.resolvedUrl("i18n")
+  }
   readonly property string reportCountry: areaInfo && areaInfo.country && areaInfo.country[0] ? areaInfo.country[0].value : ""
 
   readonly property bool useImperial: Model.shouldUseImperial(setting("unit", ""), Qt.locale().name, reportCountry)
@@ -180,8 +236,9 @@ Panel {
     var url = "https://api.open-meteo.com/v1/forecast"
       + "?latitude=" + encodeURIComponent(String(lat))
       + "&longitude=" + encodeURIComponent(String(lon))
-      + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
-      + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day"
+      + "&daily=" + encodeURIComponent("weather_code,temperature_2m_max,temperature_2m_min")
+      + "&current=" + encodeURIComponent("temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day")
+      + "&hourly=" + encodeURIComponent("temperature_2m,weather_code,precipitation_probability,is_day")
       + "&forecast_days=4"
       + "&timezone=auto"
     dailyForecastProc.command = ["curl", "-fsS", "--max-time", "5", url]
@@ -506,6 +563,13 @@ Panel {
       onCloseRequested: root.close()
       onTabRequested: function(direction) { root.switchPanel(direction) }
 
+      Rectangle {
+        anchors.fill: parent
+        anchors.margins: -panel.padding
+        color: root.panelBackground
+        radius: Math.max(0, Style.cornerRadius - Border.top(panel.borderSpec))
+      }
+
       Flickable {
         id: weatherScroll
         anchors.fill: parent
@@ -524,6 +588,7 @@ Panel {
         width: parent.width
         height: visible ? implicitHeight : 0
         bar: root.bar
+        foreground: root.panelForeground
       }
 
       // ---- Hero row: big icon + temp on the left; location and stats stacked on the right.
@@ -538,16 +603,12 @@ Panel {
           anchors.verticalCenter: parent.verticalCenter
           spacing: Style.space(16)
 
-          Text {
+          WeatherIcon {
             id: heroIcon
-            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 5
-            text: root.label || "—"
-            color: root.bar.foreground
-            font.family: root.bar.fontFamily
-            // Decorative condition emoji; intentionally larger than the
-            // Style.font.* scale's displayLarge (28).
+            weatherGlyph: root.label || "—"
+            // Make the current condition more prominent than forecast icons.
             font.pixelSize: 64
           }
 
@@ -559,7 +620,7 @@ Panel {
               id: tempBig
               textFormat: Text.PlainText
               text: root.reportTempNum || "—"
-              color: root.bar.foreground
+              color: root.panelForeground
               font.family: root.bar.fontFamily
               // Hero temperature read-out; deliberately oversized, outside
               // the Style.font.* scale.
@@ -569,7 +630,7 @@ Panel {
             Text {
               textFormat: Text.PlainText
               text: root.current ? root.tempUnit : ""
-              color: root.bar.foreground
+              color: root.panelForeground
               font.family: root.bar.fontFamily
               font.pixelSize: Style.font.display
               anchors.top: tempBig.top
@@ -599,7 +660,7 @@ Panel {
 
             Text {
               text: ""  // nf-fa-map_marker
-              color: Qt.darker(root.bar.foreground, 1.4)
+              color: Qt.darker(root.panelForeground, 1.4)
               font.family: root.bar.fontFamily
               font.pixelSize: Style.font.body
               anchors.verticalCenter: parent.verticalCenter
@@ -607,7 +668,7 @@ Panel {
             Text {
               textFormat: Text.PlainText
               text: (root.reportLocation || "").toUpperCase()
-              color: Qt.darker(root.bar.foreground, 1.4)
+              color: Qt.darker(root.panelForeground, 1.4)
               font.family: root.bar.fontFamily
               font.pixelSize: Style.font.body
               font.letterSpacing: 1
@@ -624,7 +685,7 @@ Panel {
               width: Style.space(190)
               enabled: !root.savingLocation
               placeholderText: "Search city"
-              foreground: root.bar.foreground
+              foreground: root.panelForeground
               font.family: root.bar.fontFamily
 
               onTextChanged: if (root.editingLocation && !root.savingLocation) geocodeDebounce.restart()
@@ -653,14 +714,14 @@ Panel {
               height: Style.space(18)
               anchors.verticalCenter: parent.verticalCenter
               radius: Math.min(4, Style.cornerRadius)
-              color: !root.savingLocation && clearLocationArea.containsMouse ? Style.hoverFillFor(root.bar.foreground, Commons.Color.accent) : "transparent"
+              color: !root.savingLocation && clearLocationArea.containsMouse ? Style.hoverFillFor(root.panelForeground, Commons.Color.accent) : "transparent"
 
               Text {
                 textFormat: Text.PlainText
                 anchors.centerIn: parent
                 text: root.savingLocation ? "󰦖" : "✕"
                 font.family: root.bar.fontFamily
-                color: Qt.darker(root.bar.foreground, 1.4)
+                color: Qt.darker(root.panelForeground, 1.4)
                 font.pixelSize: Style.font.bodySmall
 
                 RotationAnimator on rotation {
@@ -691,7 +752,7 @@ Panel {
               spacing: Style.space(5)
               Text {
                 text: "FEELS"
-                color: Qt.darker(root.bar.foreground, 1.5)
+                color: Qt.darker(root.panelForeground, 1.5)
                 font.family: root.bar.fontFamily
                 font.pixelSize: Style.font.bodySmall
                 font.letterSpacing: 1
@@ -699,7 +760,7 @@ Panel {
               Text {
                 textFormat: Text.PlainText
                 text: root.reportFeels
-                color: root.bar.foreground
+                color: root.panelForeground
                 font.family: root.bar.fontFamily
                 font.pixelSize: Style.font.title
               }
@@ -709,7 +770,7 @@ Panel {
               spacing: Style.space(5)
               Text {
                 text: "WIND"
-                color: Qt.darker(root.bar.foreground, 1.5)
+                color: Qt.darker(root.panelForeground, 1.5)
                 font.family: root.bar.fontFamily
                 font.pixelSize: Style.font.bodySmall
                 font.letterSpacing: 1
@@ -717,7 +778,7 @@ Panel {
               Text {
                 textFormat: Text.PlainText
                 text: root.reportWind
-                color: root.bar.foreground
+                color: root.panelForeground
                 font.family: root.bar.fontFamily
                 font.pixelSize: Style.font.title
               }
@@ -727,7 +788,7 @@ Panel {
               spacing: Style.space(5)
               Text {
                 text: "HUMID"
-                color: Qt.darker(root.bar.foreground, 1.5)
+                color: Qt.darker(root.panelForeground, 1.5)
                 font.family: root.bar.fontFamily
                 font.pixelSize: Style.font.bodySmall
                 font.letterSpacing: 1
@@ -735,7 +796,7 @@ Panel {
               Text {
                 textFormat: Text.PlainText
                 text: root.reportHumidity
-                color: root.bar.foreground
+                color: root.panelForeground
                 font.family: root.bar.fontFamily
                 font.pixelSize: Style.font.title
               }
@@ -759,7 +820,7 @@ Panel {
             width: parent.width
             height: suggestionRow.implicitHeight + Style.space(12)
             radius: Style.cornerRadius
-            color: index === root.suggestionIndex ? Style.hoverFillFor(root.bar.foreground, Commons.Color.accent) : "transparent"
+            color: index === root.suggestionIndex ? Style.hoverFillFor(root.panelForeground, Commons.Color.accent) : "transparent"
 
             Row {
               id: suggestionRow
@@ -771,7 +832,7 @@ Panel {
               Text {
                 textFormat: Text.PlainText
                 text: modelData.name
-                color: index === root.suggestionIndex ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : root.bar.foreground
+                color: index === root.suggestionIndex ? Style.hoverStateColor(root.panelForeground, Commons.Color.accent) : root.panelForeground
                 font.family: root.bar.fontFamily
                 font.pixelSize: Style.font.body
               }
@@ -779,7 +840,7 @@ Panel {
                 textFormat: Text.PlainText
                 visible: text !== ""
                 text: modelData.description
-                color: Qt.darker(root.bar.foreground, 1.5)
+                color: Qt.darker(root.panelForeground, 1.5)
                 font.family: root.bar.fontFamily
                 font.pixelSize: Style.font.bodySmall
                 anchors.verticalCenter: parent.verticalCenter
@@ -800,10 +861,82 @@ Panel {
       Text {
         visible: !root.current
         text: "Fetching forecast…"
-        color: Qt.darker(root.bar.foreground, 1.5)
+        color: Qt.darker(root.panelForeground, 1.5)
         font.family: root.bar.fontFamily
         font.pixelSize: Style.font.bodySmall
         font.italic: true
+      }
+
+      Column {
+        visible: root.todayHours.length > 0
+        width: parent.width
+        spacing: Style.space(6)
+
+        Text {
+          textFormat: Text.PlainText
+          text: hourlyStrings.t("hourly.title")
+          color: root.panelForeground
+          font.family: root.bar.fontFamily
+          font.pixelSize: Style.font.subtitle
+          font.bold: true
+        }
+
+        ListView {
+          id: hourlyList
+          width: parent.width
+          height: Style.space(86)
+          orientation: ListView.Horizontal
+          boundsBehavior: Flickable.StopAtBounds
+          clip: true
+          spacing: Style.space(8)
+          model: root.todayHours
+          ScrollBar.horizontal: ScrollBar {
+            policy: hourlyList.contentWidth > hourlyList.width ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+          }
+
+          delegate: Column {
+            required property var modelData
+            width: Style.space(72)
+            spacing: Style.space(3)
+
+            Text {
+              width: parent.width
+              horizontalAlignment: Text.AlignHCenter
+              textFormat: Text.PlainText
+              text: Qt.formatTime(new Date(2000, 0, 1, modelData.hour), Qt.locale(Commons.I18n.formatLocale).timeFormat(Locale.ShortFormat))
+              color: root.panelForeground
+              font.family: root.bar.fontFamily
+              font.pixelSize: Style.font.caption
+            }
+
+            WeatherIcon {
+              width: parent.width
+              horizontalAlignment: Text.AlignHCenter
+              weatherGlyph: modelData.icon
+              font.pixelSize: Style.font.title
+            }
+
+            Text {
+              width: parent.width
+              horizontalAlignment: Text.AlignHCenter
+              textFormat: Text.PlainText
+              text: modelData.temperature
+              color: root.panelForeground
+              font.family: root.bar.fontFamily
+              font.pixelSize: Style.font.body
+            }
+
+            Text {
+              width: parent.width
+              horizontalAlignment: Text.AlignHCenter
+              textFormat: Text.PlainText
+              text: hourlyStrings.t("hourly.precipitation").arg(modelData.precipitation)
+              color: root.panelForeground
+              font.family: root.bar.fontFamily
+              font.pixelSize: Style.font.caption
+            }
+          }
+        }
       }
 
       // ---- Divider between current conditions and forecast.
@@ -811,7 +944,7 @@ Panel {
         visible: root.forecastDays.length > 0
         width: parent.width
         height: Style.spacing.hairline
-        color: root.bar.foreground
+        color: root.panelForeground
         opacity: 0.12
       }
 
@@ -835,12 +968,9 @@ Panel {
               required property int index
               spacing: Style.space(10)
 
-              Text {
-                textFormat: Text.PlainText
+              WeatherIcon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.dayIcon(modelData)
-                color: root.bar.foreground
-                font.family: root.bar.fontFamily
+                weatherGlyph: root.dayIcon(modelData)
                 font.pixelSize: Style.font.display
               }
 
@@ -851,7 +981,7 @@ Panel {
                 Text {
                   textFormat: Text.PlainText
                   text: root.dayName(modelData.date).toUpperCase()
-                  color: Qt.darker(root.bar.foreground, 1.4)
+                  color: Qt.darker(root.panelForeground, 1.4)
                   font.family: root.bar.fontFamily
                   font.pixelSize: Style.font.caption
                   font.letterSpacing: 1
@@ -863,14 +993,14 @@ Panel {
                   Text {
                     textFormat: Text.PlainText
                     text: root.bareTempForDay(modelData, "max")
-                    color: root.bar.foreground
+                    color: root.panelForeground
                     font.family: root.bar.fontFamily
                     font.pixelSize: Style.font.body
                   }
                   Text {
                     textFormat: Text.PlainText
                     text: root.bareTempForDay(modelData, "min")
-                    color: Qt.darker(root.bar.foreground, 1.5)
+                    color: Qt.darker(root.panelForeground, 1.5)
                     font.family: root.bar.fontFamily
                     font.pixelSize: Style.font.body
                   }

@@ -6,6 +6,7 @@ import qs.Ui
 Item {
   id: root
   property var bar: null
+  property color foreground: bar ? bar.barForeground : "#30271c"
   property var reading: ({})
   property double now: Date.now() / 1000
   readonly property bool fresh: reading.ok === true && now - Number(reading.observed_at || 0) < 1200
@@ -50,6 +51,7 @@ Item {
     id: button
     anchors.fill: parent
     bar: root.bar
+    foreground: root.foreground
     text: root.fresh ? "Indoor " + Number(root.reading.temperature_f).toFixed(1) + "°F" : ""
     fontSize: Style.font.body
     tooltipText: root.fresh

@@ -28,5 +28,14 @@ require("default.hypr.toggles")
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
 
--- Traditional window controls.
-require("hypr.titlebars")
+-- Window controls are provided by Omarchy’s Floating workspace layout.
+
+-- The minimized workspace is storage for the dock, never a visible desktop.
+-- Defer until the workspace activation has finished before hiding it.
+hl.on("workspace.special_active", function(ws)
+  if ws and ws.name == "special:minimized" then
+    hl.timer(function()
+      hl.dispatch(hl.dsp.workspace.toggle_special("minimized"))
+    end, { type = "oneshot", timeout = 1 })
+  end
+end)

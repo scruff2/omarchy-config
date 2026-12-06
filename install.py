@@ -6,8 +6,6 @@ import json
 import os
 from pathlib import Path
 import shutil
-import subprocess
-import tempfile
 
 ROOT = Path(__file__).resolve().parent
 HOME = Path.home()
@@ -50,47 +48,37 @@ def main():
         pairs.append((ROOT / 'hardware/monitors.lua', Path('.config/hypr/monitors.lua')))
     for _, destination in pairs:
         print(f'Install ~/{destination}')
-    print('Build and install ~/.local/lib/hyprland/hyprbars.so')
     if not args.apply:
         print('Preview only. Run ./install.py --apply to install with backups.')
         return
     if os.geteuid() == 0:
         raise SystemExit('Run as your desktop user, without sudo.')
-    version = subprocess.check_output(['hyprctl', 'version'], text=True)
-    if 'Hyprland 0.56.2 ' not in version:
-        raise SystemExit('This snapshot targets Hyprland 0.56.2. Review/update the plugin source before installing on another version.')
     if not Path('/usr/share/omarchy/default/hypr/bootstrap.lua').exists():
         raise SystemExit('The Lua-based Omarchy configuration is required.')
 
-    # Build before changing any desktop files. Work in a temporary directory.
-    with tempfile.TemporaryDirectory(prefix='omarchy-config-build-') as temp:
-        build = Path(temp) / 'hyprbars'
-        shutil.copytree(ROOT / 'vendor/hyprbars', build)
-        subprocess.run(['make', '-C', str(build), '-j2'], check=True)
-        # Install the plugin first and the main configuration last.
-        pairs.sort(key=lambda pair: pair[1] == Path('.config/hypr/hyprland.lua'))
-        pairs.insert(0, (build / 'hyprbars.so', Path('.local/lib/hyprland/hyprbars.so')))
-        backup = HOME / '.local/state/omarchy-config/backups' / datetime.now().strftime('%Y%m%d-%H%M%S-%f')
-        backup.mkdir(parents=True)
-        entries = []
-        for _, relative in pairs:
-            target = HOME / relative
-            if target.exists() and not target.is_file() and not target.is_symlink():
-                raise SystemExit(f'Expected a file: {target}')
-            existed = target.exists() or target.is_symlink()
-            entries.append({'path': str(relative), 'existed': existed})
-            if existed:
-                copy(target, backup / 'files' / relative)
-        (backup / 'manifest.json').write_text(json.dumps(entries, indent=2) + '\n')
-        try:
-            for source, relative in pairs:
-                copy(source, HOME / relative)
-        except Exception:
-            restore(backup)
-            raise
+    # Install the main Hyprland configuration after the files it imports.
+    pairs.sort(key=lambda pair: pair[1] == Path('.config/hypr/hyprland.lua'))
+    backup = HOME / '.local/state/omarchy-config/backups' / datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+    backup.mkdir(parents=True)
+    entries = []
+    for _, relative in pairs:
+        target = HOME / relative
+        if target.exists() and not target.is_file() and not target.is_symlink():
+            raise SystemExit(f'Expected a file: {target}')
+        existed = target.exists() or target.is_symlink()
+        entries.append({'path': str(relative), 'existed': existed})
+        if existed:
+            copy(target, backup / 'files' / relative)
+    (backup / 'manifest.json').write_text(json.dumps(entries, indent=2) + '\n')
+    try:
+        for source, relative in pairs:
+            copy(source, HOME / relative)
+    except Exception:
+        restore(backup)
+        raise
     print(f'Installed. Backup: {backup}')
     print(f'Restore: ./install.py --apply --restore {backup}')
-    print('Log out and back in to load the rebuilt plugin. Then run:')
+    print('Reload Hyprland and restart the Omarchy shell:')
     print('  hyprctl reload\n  hyprctl configerrors\n  omarchy restart shell')
 
 

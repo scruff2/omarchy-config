@@ -1,76 +1,61 @@
 # My Omarchy configuration
 
-Personal desktop customizations for [Omarchy](https://omarchy.org/), collected so
-another laptop can use the same setup without repeating the original editing
-sessions. Intended public repository: `scruff2/omarchy-config` on GitHub.
+Personal desktop customizations for [Omarchy](https://omarchy.org/), saved for
+reference and for setting up another laptop.
 
 ## What this setup changes
 
-- Traditional title bars with circular close, maximize, and minimize buttons.
-  The maximize square uses `▢` for clear edges and better visual centering.
-- Double-click a title bar to toggle maximization. Maximized windows use the
-  working area without outer gaps or rounded corners.
-- A bottom bar with window buttons, workspaces, a centered clock, and system
-  controls. Click a window button to activate it or restore a minimized window.
-- Click the weather cloud to see outdoor weather and the Aranet4 indoor
-  temperature. Indoor readings refresh every 15 minutes; failures silently hide
-  the indoor row. No separate temperature label occupies the bar.
-- Minimize moves a window to the hidden `special:minimized` workspace. The helper
-  records its original workspace in the user's temporary runtime directory.
-- Super + middle-click closes the focused window.
+- A 36-pixel bottom bar with centered, double-size app launchers. Each launcher's
+  icon grows by 25% on hover. The standalone dock is off, and its pin list
+  supplies the bar launchers. Use `omarchy dock pin <desktop-id>` and
+  `omarchy dock unpin <desktop-id>` to update the list.
+- Workspace numbers and hover-revealed system indicators sit on the left.
+  Display, Bluetooth, and Agents are in the tray drawer. The center has the
+  regular clock and the weather widget.
+- Click the weather icon for current conditions, a scrollable hourly forecast
+  for the rest of the day, and the next few days. The panel has a deeper sky-blue
+  background with yellow suns and solid white clouds.
+- Omarchy's Floating workspace layout provides window controls. With the dock
+  off, Omarchy's minimize-to-dock action is disabled.
+- A maximized floating window comes forward when selected and its focus border
+  is hidden. Super + middle-click closes the focused window.
 - Traditional mouse wheel scrolling and natural (inverted) touchpad scrolling.
-- Right Alt toggles Voxtype dictation when Voxtype is installed and configured.
-- Terminal preferences for Alacritty, Ghostty, Foot, and Kitty. These retain
-  Omarchy's dynamic theme includes.
+- Voxtype dictation shortcuts, including Right Alt, when Voxtype is configured.
+- Terminal preferences for Alacritty, Ghostty, Foot, and Kitty. Foot uses a
+  Selenized Black color scheme with a black background.
 
-## Compatibility and dependencies
+## Compatibility
 
-Captured on Omarchy **4.0.6-1**, Hyprland **0.56.2**, on October 28, 2026.
-This uses Omarchy's **Lua-based** Hyprland configuration and Quickshell bar.
-It is not a drop-in setup for older Omarchy releases with different formats.
-
-Start with a working Omarchy installation. Required tools include Python 3,
-GNU Make, a C++23 compiler, pkg-config, and development headers for Hyprland,
-pixman, libdrm, libinput, libudev, Wayland, and xkbcommon. The packaged Omarchy
-environment normally supplies many of these; install missing build dependencies
-through its package manager. JetBrainsMono Nerd Font is used by the terminals.
-Voxtype is optional and needs its own microphone/model setup.
-
-The title bars require Hyprbars. Its source and upstream license are included
-under `vendor/hyprbars`, along with provenance for the local Lua adaptation.
-The installer compiles it against the target laptop's installed headers rather
-than distributing this laptop's compiled binary. Hyprland plugins depend on the
-compositor ABI; rebuild after a Hyprland update and review source compatibility.
-The installer currently stops on versions other than 0.56.2.
+Captured on Omarchy **4.6.0-1**, Hyprland **0.57.2**, on December 6, 2026.
+Start with a working Omarchy installation using Lua-based Hyprland configuration
+and its Quickshell bar. Omarchy supplies the window controls for this snapshot
+through its Floating layout.
 
 ## Install on another laptop
-
-After this repository has been published:
 
 ```bash
 git clone https://github.com/scruff2/omarchy-config.git
 cd omarchy-config
 ./install.py                 # preview the selected files
-./install.py --apply         # build plugin, back up files, install
+./install.py --apply         # back up and install the selected files
 ```
 
-Run as your normal desktop user, without sudo. The preview writes nothing.
-The installer backs up each existing destination and records missing destinations
-so restoration can also remove newly installed files. It does not install OS
-packages, change system files, or automatically restart the desktop.
-
-Log out and back in after installing, then check:
+Run as your normal desktop user. The installer backs up each destination and
+records which files it creates so they can be removed during restoration.
 
 ```bash
 hyprctl reload
 hyprctl configerrors
 omarchy restart shell
+omarchy theme set "White"
 ```
 
-Verify title-bar controls, taskbar restoration, keyboard shortcuts, and terminals.
-This snapshot has been checked on the source laptop; a fresh laptop installation
-still needs this verification. Other existing personal configuration files are
-left in place, but the files listed by the preview are replaced in full.
+Install any missing apps separately. Launchers appear when their desktop IDs are
+installed. In particular, recreate the X web app and install Claude if you want
+those pins to appear. Use Omarchy's Floating layout on workspaces where you want
+its title bars. The weather panel uses the new laptop's configured location or
+auto-detection. Check the bar, weather, window controls, shortcuts, and terminals
+after reloading.
 
 ## Aranet4 indoor temperature
 
@@ -90,12 +75,10 @@ Dependencies on Arch/Omarchy are `bluez`, `python-dbus`, and `python-gobject`,
 in addition to the existing Quickshell installation. If missing, install with
 `omarchy pkg add bluez python-dbus python-gobject`.
 
-The default address in `config/omarchy/plugins/mark.weather/read-temperature.py`
-identifies the source laptop's Aranet4. For a different sensor, set its `ADDRESS`
-default before installation, or export `ARANET_ADDRESS` in the desktop session's
-environment and restart the shell. Find the address with `bluetoothctl devices`.
-Runtime readings and the shared refresh lock stay under `~/.cache/aranet-bar/`
-and are not included in this repository. Each sensor gets its own cache.
+Set `ARANET_ADDRESS` in your desktop session environment to the sensor's
+Bluetooth address and restart the shell. Find the address with
+`bluetoothctl devices`. The indoor row appears after a successful reading.
+Runtime readings and refresh locks stay under `~/.cache/aranet-bar/`.
 
 The installer includes the weather plugin automatically and backs it up like
 other configuration files. Restart with `omarchy restart shell` after installation:
@@ -144,18 +127,14 @@ The installer prints a backup path under
 ```
 
 Log out and back in, reload Hyprland, check configuration errors, and restart the
-shell. Restoring the plugin file requires a new desktop session to load it.
-Backups contain your previous local configuration; keep them private.
+shell. Backups contain your previous local configuration; keep them private.
 
 ## Themes and scope
 
-This repository preserves layout and configuration preferences. It does not
-bundle the selected stock theme, wallpaper images, installed applications,
-browser profiles, credentials, dictation models, fingerprint enrollment, or
-installed system state. Optional fingerprint service source is saved separately
-and is not installed by the desktop installer. The source laptop uses the stock Tokyo Night theme. Select it separately with
-`omarchy theme set "Tokyo Night"` (check available names on the target installation).
-Generated theme files stay managed by Omarchy.
+This repository preserves selected layout and configuration preferences.
+Install apps and configure browser profiles, credentials, dictation models,
+sensor addresses, and fingerprint enrollment on each laptop. The source
+laptop uses Omarchy's White theme. Omarchy manages generated theme files.
 
 ## Maintain this repository
 
@@ -166,4 +145,4 @@ personal screenshots, generated runtime state, and backup files.
 
 The main Hyprland file still loads Omarchy defaults first, so package defaults
 can improve independently. After Omarchy updates, check this setup before
-reapplying it, especially the Hyprbars plugin and custom bar module.
+reapplying it, especially the custom weather and app-launcher widgets.

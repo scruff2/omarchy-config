@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "mark.app-launchers",
+  "name": "Pinned Apps",
+  "version": "1.0.0",
+  "author": "mark",
+  "description": "Launch pinned apps from the bar",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Pinned Apps",
+    "description": "Launch pinned apps from the bar",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "left"
+  }
+}

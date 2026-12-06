@@ -34,3 +34,10 @@ o.bind("SUPER + mouse:274", "Close window", hl.dsp.window.close())
 -- Tap Right Alt to start or stop dictation.
 hl.unbind("Alt_R")
 o.bind("ALT + Alt_R", "Toggle dictation", "voxtype record toggle", { release = true })
+
+-- Dictation keys from before Alt + Space and Right Alt became the defaults.
+-- Remove these lines to give the keys back to applications.
+if o.dictation_installed and o.dictation_installed() then
+  o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
+  o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
+end

@@ -49,6 +49,25 @@
 --   },
 -- })
 
+-- Opt another application in to Omarchy's standard transparency.
+-- Find its class with: hyprctl clients
+-- o.transparent_window("my-app")
+-- o.transparent_window("my-app", "0.9 0.85") -- Custom active/inactive opacity.
+
+-- Selecting a maximized floating window should reveal it above ordinary windows.
+-- Hyprland otherwise keeps previously raised floaters above its fullscreen layer.
+hl.on("window.active", function(window)
+  if not window or not window.floating or window.fullscreen ~= 1 or not window.workspace then
+    return
+  end
+  for _, other in ipairs(hl.get_workspace_windows(tostring(window.workspace.id))) do
+    if other.address ~= window.address and other.floating and not other.pinned
+        and (other.fullscreen or 0) == 0 then
+      hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom", window = other }))
+    end
+  end
+end)
+
 -- Hide the focus border while a window is maximized.
 hl.window_rule({
   match = { fullscreen_state_internal = 1 },

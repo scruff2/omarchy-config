@@ -12,8 +12,8 @@ import dbus
 import dbus.mainloop.glib
 from gi.repository import GLib
 
-# Override for another sensor without changing the reader.
-ADDRESS = os.environ.get('ARANET_ADDRESS', 'EC:C2:AC:8D:8B:4D').upper()
+# Configure the local sensor in the desktop session environment.
+ADDRESS = os.environ.get('ARANET_ADDRESS', '').upper()
 if not re.fullmatch(r'(?:[0-9A-F]{2}:){5}[0-9A-F]{2}', ADDRESS):
     print(json.dumps({'ok': False, 'error': 'Invalid Aranet Bluetooth address'}))
     raise SystemExit
