@@ -54,6 +54,24 @@
 -- o.transparent_window("my-app")
 -- o.transparent_window("my-app", "0.9 0.85") -- Custom active/inactive opacity.
 
+-- Maximize ordinary app windows after Omarchy has applied the workspace layout.
+hl.on("window.open", function(window)
+  local selector = "address:" .. window.address
+  hl.timer(function()
+    local opened = hl.get_window(selector)
+    if not opened or not opened.workspace or opened.workspace.id < 1
+        or opened.class == "" or not opened.accepts_input or opened.pinned
+        or (opened.fullscreen or 0) ~= 0 then
+      return
+    end
+    -- Omarchy leaves dialogs and apps with their own floating rules unclaimed.
+    if opened.floating and not o.has_tag(opened, "omarchy-mode-floated") then
+      return
+    end
+    hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "set", window = opened }))
+  end, { type = "oneshot", timeout = 1 })
+end)
+
 -- Selecting a maximized floating window should reveal it above ordinary windows.
 -- Hyprland otherwise keeps previously raised floaters above its fullscreen layer.
 hl.on("window.active", function(window)

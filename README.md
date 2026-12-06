@@ -23,6 +23,8 @@ reference and for setting up another laptop.
   icon to restore it to the current workspace. The dock plugin is disabled,
   with dock visibility set to `hidden` internally so Omarchy's minimize button
   still works.
+- New app windows open maximized. Dialogs and apps with their own floating
+  rules keep their usual size.
 - A maximized floating window comes forward when selected and its focus border
   is hidden. Super + middle-click closes the focused window.
 - Traditional mouse wheel scrolling and natural (inverted) touchpad scrolling.
