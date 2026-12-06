@@ -77,13 +77,13 @@
   "dock": {
     "background": "auto",
     "pinned": [
-      "folio",
       "google-chrome",
       "omacalc",
       "chromium",
       "X",
       "com.anthropic.Claude",
-      "WhatsApp"
+      "WhatsApp",
+      "thunar"
     ],
     "position": "bottom",
     "visibility": "hidden"

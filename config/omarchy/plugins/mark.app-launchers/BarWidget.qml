@@ -9,6 +9,7 @@ BarWidget {
   implicitWidth: launchers.implicitWidth
   implicitHeight: launchers.implicitHeight
   visible: apps.length > 0
+  property Item menuLauncher: null
 
   readonly property int appIconSize: 2 * (Style.bar.iconSize + Style.space(2))
   readonly property int appSlotSize: appIconSize + Style.space(10)
@@ -28,6 +29,32 @@ BarWidget {
       return JSON.parse(dockConfig.text).dock?.pinned ?? []
     } catch (error) {
       return []
+    }
+  }
+
+  function close() {
+    menuLauncher = null
+  }
+
+  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+
+  PopupCard {
+    id: launcherMenu
+    anchorItem: root.menuLauncher || root
+    owner: root
+    bar: root.bar
+    open: root.menuLauncher !== null
+    contentWidth: fittedContentWidth(removeRow.contentWidth + padding * 2)
+    contentHeight: fittedContentHeight(removeRow.height)
+
+    PopupMenuRow {
+      id: removeRow
+      text: strings.t("removeFromBar")
+      onTriggered: {
+        const launcher = root.menuLauncher
+        root.close()
+        if (launcher) Util.execArgv(["omarchy", "dock", "unpin", launcher.modelData.id])
+      }
     }
   }
 
@@ -61,6 +88,12 @@ BarWidget {
         pressFeedbackButtons: Qt.LeftButton
 
         onPressed: function(button) {
+          if (button === Qt.RightButton) {
+            Qt.callLater(function() {
+              root.menuLauncher = root.menuLauncher === launcher ? null : launcher
+            })
+            return
+          }
           if (button !== Qt.LeftButton) return
           const terminalCommand = modelData.runInTerminal
             ? (modelData.command || []).filter(word => !/^%[a-zA-Z]$/.test(word))
