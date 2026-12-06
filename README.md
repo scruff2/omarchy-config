@@ -6,7 +6,8 @@ reference and for setting up another laptop.
 ## What this setup changes
 
 - A 36-pixel bottom bar with centered, double-size app launchers. Each launcher's
-  icon grows by 25% on hover. The standalone dock is disabled, and its pin list
+  icon grows smoothly as the pointer approaches, up to about 25%, and shrinks
+  as it moves away. The standalone dock is disabled, and its pin list
   supplies the bar launchers. Use `omarchy dock pin <desktop-id>` and
   `omarchy dock unpin <desktop-id>` to update the list.
 - Workspace numbers and hover-revealed system indicators sit on the left.

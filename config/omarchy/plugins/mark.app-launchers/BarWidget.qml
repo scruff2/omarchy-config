@@ -36,6 +36,12 @@ BarWidget {
     path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/omarchy/shell.json"
   }
 
+  HoverHandler {
+    id: proximity
+    blocking: false
+    margin: root.appSlotSize
+  }
+
   Grid {
     id: launchers
     columns: root.vertical ? 1 : Math.max(1, root.apps.length)
@@ -70,16 +76,23 @@ BarWidget {
           width: root.appIconSize
           height: width
           fillMode: Image.PreserveAspectFit
-          property real hoverScale: launcher.tooltipHovered
-            ? Math.min(1.25, root.barSize / root.appIconSize)
-            : 1
+          property real hoverScale: {
+            if (!proximity.hovered) return 1
+            const dx = proximity.point.position.x - launcher.x - launcher.width / 2
+            const dy = proximity.point.position.y - launcher.y - launcher.height / 2
+            const along = (root.vertical ? dy : dx) / (root.appSlotSize * 1.15)
+            const across = (root.vertical ? dx : dy) / root.barSize
+            const distance = Math.min(1, Math.hypot(along, across))
+            const weight = 0.5 + 0.5 * Math.cos(Math.PI * distance)
+            const peak = Math.max(1, (root.barSize - 1) / root.appIconSize)
+            return 1 + (peak - 1) * weight
+          }
           scale: launcher.pressScale * hoverScale
 
           Behavior on hoverScale {
             NumberAnimation {
-              duration: Style.duration(140)
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Style.easeOut
+              duration: Style.duration(95)
+              easing.type: Easing.OutCubic
             }
           }
           source: Quickshell.iconPath(launcher.modelData.icon || "application-x-executable", "application-x-executable")
