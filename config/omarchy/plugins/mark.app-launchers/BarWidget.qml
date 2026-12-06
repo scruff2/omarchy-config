@@ -84,7 +84,7 @@ BarWidget {
             const across = (root.vertical ? dx : dy) / root.barSize
             const distance = Math.min(1, Math.hypot(along, across))
             const weight = 0.5 + 0.5 * Math.cos(Math.PI * distance)
-            const peak = Math.max(1, (root.barSize - 1) / root.appIconSize)
+            const peak = Math.max(1, Math.min(1.5, (root.barSize - 2) / root.appIconSize))
             return 1 + (peak - 1) * weight
           }
           scale: launcher.pressScale * hoverScale

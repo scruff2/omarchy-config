@@ -20,6 +20,9 @@
 -- hl.unbind("SUPER + SPACE")
 -- o.bind("SUPER + SPACE", "Omarchy menu", "omarchy-menu toggle root")
 
+-- Open the app list through the menu while the dock is disabled.
+o.rebind("SUPER + ALT + SPACE", "Apps", { menu = "apps" })
+
 -- Disable a default binding without replacing it.
 -- hl.unbind("SUPER + SHIFT + B")
 

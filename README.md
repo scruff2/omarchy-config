@@ -5,11 +5,13 @@ reference and for setting up another laptop.
 
 ## What this setup changes
 
-- A 36-pixel bottom bar with centered, double-size app launchers. Each launcher's
-  icon grows smoothly as the pointer approaches, up to about 25%, and shrinks
+- A 44-pixel bottom bar with centered, double-size app launchers. Each launcher's
+  icon grows smoothly as the pointer approaches, up to 50%, and shrinks
   as it moves away. The standalone dock is disabled, and its pin list
   supplies the bar launchers. Use `omarchy dock pin <desktop-id>` and
-  `omarchy dock unpin <desktop-id>` to update the list.
+  `omarchy dock unpin <desktop-id>` to update the list. WhatsApp is pinned.
+- Super + Space → Apps opens the searchable application list. Super + Alt +
+  Space opens the list directly.
 - Workspace numbers and hover-revealed system indicators sit on the left.
   Display, Bluetooth, and Agents are in the tray drawer. The center has the
   regular clock and the weather widget.
@@ -55,7 +57,7 @@ omarchy theme set "White"
 ```
 
 Install any missing apps separately. Launchers appear when their desktop IDs are
-installed. In particular, recreate the X web app and install Claude if you want
+installed. In particular, recreate the X and WhatsApp web apps and install Claude if you want
 those pins to appear. Use Omarchy's Floating layout on workspaces where you want
 its title bars. The weather panel uses the new laptop's configured location or
 auto-detection. Check the bar, weather, window controls, shortcuts, and terminals

@@ -71,6 +71,9 @@
     },
     "position": "bottom"
   },
+  "disabledPlugins": [
+    "omarchy.dock"
+  ],
   "dock": {
     "background": "auto",
     "pinned": [
@@ -79,7 +82,8 @@
       "omacalc",
       "chromium",
       "X",
-      "com.anthropic.Claude"
+      "com.anthropic.Claude",
+      "WhatsApp"
     ],
     "position": "bottom",
     "visibility": "hidden"
@@ -93,8 +97,5 @@
       "id": "io.voxtype.settings"
     }
   ],
-  "version": 1,
-  "disabledPlugins": [
-    "omarchy.dock"
-  ]
+  "version": 1
 }
