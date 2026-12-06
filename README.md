@@ -6,7 +6,7 @@ reference and for setting up another laptop.
 ## What this setup changes
 
 - A 36-pixel bottom bar with centered, double-size app launchers. Each launcher's
-  icon grows by 25% on hover. The standalone dock is off, and its pin list
+  icon grows by 25% on hover. The standalone dock is disabled, and its pin list
   supplies the bar launchers. Use `omarchy dock pin <desktop-id>` and
   `omarchy dock unpin <desktop-id>` to update the list.
 - Workspace numbers and hover-revealed system indicators sit on the left.
@@ -15,8 +15,11 @@ reference and for setting up another laptop.
 - Click the weather icon for current conditions, a scrollable hourly forecast
   for the rest of the day, and the next few days. The panel has a deeper sky-blue
   background with yellow suns and solid white clouds.
-- Omarchy's Floating workspace layout provides window controls. With the dock
-  off, Omarchy's minimize-to-dock action is disabled.
+- Omarchy's Floating workspace layout provides window controls. Minimized
+  windows appear after the workspace numbers on the bottom bar. Click a window
+  icon to restore it to the current workspace. The dock plugin is disabled,
+  with dock visibility set to `hidden` internally so Omarchy's minimize button
+  still works.
 - A maximized floating window comes forward when selected and its focus border
   is hidden. Super + middle-click closes the focused window.
 - Traditional mouse wheel scrolling and natural (inverted) touchpad scrolling.

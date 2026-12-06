@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "mark.minimized-windows",
+  "name": "Minimized Windows",
+  "version": "1.0.0",
+  "author": "mark",
+  "description": "Restore minimized windows from the bar",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Minimized Windows",
+    "description": "Restore minimized windows from the bar",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "left"
+  }
+}
