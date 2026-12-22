@@ -18,9 +18,10 @@ reference and for setting up another laptop.
 - Click the weather icon for current conditions, a scrollable hourly forecast
   for the rest of the day, and the next few days. The panel has a deeper sky-blue
   background with yellow suns and solid white clouds.
-- Omarchy's Floating workspace layout provides window controls. Minimized
-  windows appear after the workspace numbers on the bottom bar. Click a window
-  icon to restore it to the current workspace. The dock plugin is disabled,
+- Omarchy’s Floating workspace layout provides window controls. Each open window
+  appears after the workspace numbers on the bottom bar. The active window is
+  underlined and minimized windows are dimmed. Click an icon to focus a window
+  or restore it to the current workspace. The dock plugin is disabled,
   with dock visibility set to `hidden` internally so Omarchy's minimize button
   still works.
 - New app windows open maximized. Dialogs and apps with their own floating
