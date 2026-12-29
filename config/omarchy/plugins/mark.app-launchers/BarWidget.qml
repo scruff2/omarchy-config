@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import qs.Commons
 import qs.Ui
 
@@ -13,6 +14,8 @@ BarWidget {
 
   readonly property int appIconSize: 2 * (Style.bar.iconSize + Style.space(2))
   readonly property int appSlotSize: appIconSize + Style.space(10)
+
+  readonly property var windows: Hyprland.toplevels.values
 
   readonly property var apps: {
     const revision = DesktopEntries.applications.values.length
@@ -30,6 +33,76 @@ BarWidget {
     } catch (error) {
       return []
     }
+  }
+
+  function activateWindow(entry) {
+    const workspace = Hyprland.focusedMonitor?.activeWorkspace
+    if (!workspace || workspace.id < 1) return false
+
+    let selected = null
+    let priority = -1
+    for (const window of root.windows) {
+      const app = window.wayland
+      const location = window.workspace
+      if (!app?.appId || !location) continue
+      const minimized = location.name === "special:minimized"
+      if (!minimized && (location.id < 1 || app.parent)) continue
+      const match = DesktopEntries.heuristicLookup(app.appId)
+      if (match?.id !== entry.id && app.appId !== entry.startupClass && app.appId !== entry.id) continue
+
+      // Prefer the active window, then this workspace, then a minimized window.
+      const rank = app.activated ? 3 : location.id === workspace.id ? 2 : minimized ? 1 : 0
+      if (rank > priority) {
+        selected = window
+        priority = rank
+      }
+    }
+    if (!selected) return false
+
+    const address = String(selected.address).replace(/^0x/, "")
+    if (!/^[0-9a-f]+$/i.test(address)) {
+      selected.wayland.activate()
+      return true
+    }
+    Hyprland.dispatch(`function()
+      local selector = "address:0x${address}"
+      local window = hl.get_window(selector)
+      if not window or not window.workspace then return end
+      local function raise(target, restoring)
+        hl.dispatch(hl.dsp.focus({ window = target }))
+        if target.floating then
+          hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = target }))
+          if restoring and not target.pinned and (target.fullscreen or 0) == 0
+              and o.has_tag(target, "omarchy-mode-floated") then
+            hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "set", window = target }))
+          end
+          -- Keep focus on the selected window when the pointer leaves the bar.
+          local current = hl.get_window(selector)
+          if current and current.at and current.size then
+            hl.dispatch(hl.dsp.cursor.move({
+              x = math.floor(current.at.x + current.size.x / 2),
+              y = math.floor(current.at.y + current.size.y / 2)
+            }))
+          end
+        end
+      end
+      if window.workspace.name ~= "special:minimized" then return raise(window) end
+
+      local workspace = hl.get_active_workspace()
+      if not workspace or workspace.id < 1 then return end
+      local destination = workspace.id
+      hl.dispatch(hl.dsp.window.move({ workspace = tostring(destination), follow = false, window = window }))
+      -- Omarchy arranges floating windows on a timer after the move.
+      hl.timer(function()
+        local restored = hl.get_window(selector)
+        local active = hl.get_active_workspace()
+        if restored and restored.workspace and restored.workspace.id == destination
+            and active and active.id == destination then
+          raise(restored, true)
+        end
+      end, { type = "oneshot", timeout = 32 })
+    end`)
+    return true
   }
 
   function close() {
@@ -95,6 +168,7 @@ BarWidget {
             return
           }
           if (button !== Qt.LeftButton) return
+          if (root.activateWindow(modelData)) return
           const terminalCommand = modelData.runInTerminal
             ? (modelData.command || []).filter(word => !/^%[a-zA-Z]$/.test(word))
             : []

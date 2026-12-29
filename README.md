@@ -8,7 +8,11 @@ reference and for setting up another laptop.
 - A 44-pixel bottom bar with centered, double-size app launchers. Each launcher's
   icon grows smoothly as the pointer approaches, up to 50%, and shrinks
   as it moves away. The standalone dock is disabled, and its pin list
-  supplies the bar launchers. Use `omarchy dock pin <desktop-id>` and
+  supplies the bar launchers. Clicking a pinned app brings an existing window
+  forward or restores it to the current workspace. Restored ordinary floating
+  windows open maximized. The pointer moves inside the selected floating window
+  to keep focus there. If no matching window is open, the launcher starts the
+  app. Use `omarchy dock pin <desktop-id>` and
   `omarchy dock unpin <desktop-id>` to update the list. WhatsApp is pinned.
 - Super + Space → Apps opens the searchable application list. Super + Alt +
   Space opens the list directly.
